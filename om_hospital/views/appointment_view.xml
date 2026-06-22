@@ -1,0 +1,430 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- SERVER ACTION IN ODOO-->
+    <record id="action_mark_as_done" model="ir.actions.server">
+        <field name="name">Mark As Done</field>
+        <field name="type">ir.actions.server</field>
+        <field name="model_id" ref="model_hospital_appointment"/>
+        <field name="binding_model_id" ref="model_hospital_appointment"/>
+        <!-- To show Mark as Done Option under Actions only in list view
+         as we already have Mark As Done Button in Form view so need not to
+         show this button in Form View -->
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <!-- IT IS COMMENTED JUST BECAUSE IT GIVES INDENTATION ISSUE -->
+        <!--        <field name="code">-->
+        <!--            for record in records:-->
+        <!--                if record.state == 'in_consultation':-->
+        <!--                    record.action_done()-->
+        <!--        </field>-->
+    </record>
+
+    <!-- Activity view for hospital.appointment model -->
+    <record id="view_hospital_appointment_activity" model="ir.ui.view">
+        <field name="name">hospital.appointment.activity</field>
+        <field name="model">hospital.appointment</field>
+        <field name="arch" type="xml">
+            <activity string="Appointments">
+                <field name="patient_id"/>
+                <templates>
+                    <div t-name="activity-box">
+                        <!--
+                         The <img> tag is used to display the patient's image in the activity view.
+
+                         activity_image(model, field, id):
+                         - This is a QWeb helper that generates the correct image URL.
+                         - model = 'hospital.patient' → this tells Odoo from which model to fetch the image.
+                         - field = 'image' → this is the binary field that stores the actual image defined inside hospital.patient model.
+                         - record.patient_id.raw_value → this gives the ID of the related patient (Many2one field).
+                           We use .raw_value instead of .value because we need the actual ID, not display name.
+                        -->
+                        <img t-att-src="activity_image('hospital.patient', 'image', record.patient_id.raw_value)"
+                             t-att-title="record.patient_id.value"
+                             t-att-alt="record.patient_id.value"/>
+                        <div>
+                            <field name="ref" display="full"/>
+
+                        </div>
+                    </div>
+                </templates>
+            </activity>
+        </field>
+    </record>
+
+    <!-- points to discuss : date_start, date_stop, date_delay, color,form_view_id,event_open_popup
+    quick_add,mode,avatar_field,filter,hide_time,event_limit-->
+    <!-- Calendar View -->
+    <record id="view_hospital_appointment_calendar" model="ir.ui.view">
+        <field name="name">hospital.appointment.calendar</field>
+        <field name="model">hospital.appointment</field>
+        <field name="arch" type="xml">
+            <!-- by default, mode is set to week , to set it as default to month , write : mode="month"
+            same is for mode="year"-->
+            <!-- upon dragging the appointment's booking date over days , duration will be computed
+            dynamically on hours , this dragging and computation is possible through date_delay="duration" -->
+            <!-- color="state" i.e. specify the field name based upon which you need the color -->
+            <!-- if you click on any date on calendar other than already occupied date , it will show a pop=up
+            to add new appointment , if you do not need that functionality then use quick_add="False" ,
+            after quick_add="False" , when you click on any date , a popup will not appear rather, form
+            view will open with booking date automatically filled as the currently selected date ,
+            this is due to date_start=booking_date-->
+            <calendar string="Appointments" date_start="booking_date" mode="month"
+                      date_delay="duration" color="state">
+
+                <!-- NOTE : THE BELOW SPECIFICATIONS ARE CAUSING PROBLEM -->
+
+                <!--form_view_id="%(om_hospital.view_hospital_appointment_form)d" -->
+                <!--event_open_popup="True" -->
+                <!--event_limit="4" hide_time="True" -->
+                <!--quick_add="False"-->
+                <!--/////////////////////////////////////////////////////// -->
+
+
+                <!-- event_limit="4" means by default 4-1 appointments will be shown for a month-->
+                <!-- for the clicked appointment's form to open as a pop-up ,i.e. selected record
+                opening as a pop-up, even_open_popup="True"-->
+                <!-- avatar_field ="image" will display the image of the patient as we have a field
+                with technical name as image for patient's image -->
+                <!-- upon clicking the scheduled appointment on calendar , we can see the time , if not
+                interested in knowing the time , just add hide_time="True"
+                invisible="1" means we need not to show the field status on pop-up
+                upon clicking the appointment on calendar -->
+                <!-- upon clicking a particular appointment on calendar , form view
+                of that appointment is opened , but if there are multiple form views, form_view_id plays its role-->
+                <field name="patient_id" avatar_field="image" filters="1"/>
+                <field name="state" invisible="1" filters="1"/>
+            </calendar>
+        </field>
+    </record>
+
+
+    <!--......................................................................-->
+    <!-- List view for hospital.appointment model -->
+    <record id="view_hospital_appointment_list" model="ir.ui.view">
+        <field name="name">hospital.appointment.list</field>
+        <field name="model">hospital.appointment</field>
+        <field name="arch" type="xml">
+            <!-- Disabling the creation of a new record-->
+            <!-- <list create="0" delete="0">-->
+            <list
+                    decoration-success="state=='done'"
+                    decoration-danger="state=='cancel'"
+                    decoration-warning="state=='in_consultation'"
+                    decoration-info="state=='draft'"
+                    sample="1"
+                    multi_edit="1">
+                <header>
+                    <!-- ADDING BUTTON IN TREE VIEW HEADER -->
+                    <!--data-hotkey will not work inside list view , also   invisible="state != 'draft'"
+                    : it will work only in form view but not tree view-->
+                    <button name="action_in_consultation" string="In Consultation" type="object" class="oe_highlight"/>
+
+                </header>
+                <field name="id"/>
+                <field name="patient_id" optional="hide"/>
+                <field name="ref" optional="hide" decoration-it="1"/>
+                <!-- FOR BOLD : decoration-bf="1", FOR ITALICS : decoration-it="1",
+                decoration-success = "gender == 'female'" to display female in green color-->
+                <field name="gender" optional="hide" decoration-bf="1" decoration-it="1"/>
+                <!--for three dots to appear , you have to add optional for at least one field in the tree/list view-->
+                <field name="appointment_time" optional="hide"/>
+                <!-- Booking date is an optional field , optional=show means it is ticked by default
+                i.e. it is the part of tree view-->
+                <field name="booking_date" optional="show"/>
+
+                <!--.........................................-->
+                <field name="activity_ids" widget="list_activity" optional="hide"/>
+                <!--since in_consultation is muted that is why no color-->
+                <field name="state"
+                       decoration-warning="state=='in_consultation'"
+                       decoration-success="state=='done'"
+                       decoration-info="state=='draft'"
+                       decoration-danger="state=='cancel'"
+                       widget="badge"/>
+                <!--widget = many_2one avatar is used to show an image of the user if assigned any else you will see a J
+                but clicking on the picture will open appointments form directly
+                but, we want chat to be opened thus use many2one_avatar_user rather than many2one_avatar -->
+                <field name="doctor_id" widget="many2one_avatar_user"/>
+
+                <!-- fa fa-check : for adding a tick mark
+                btn btn-success : to give green color to tick mark-->
+                <button name="action_done"
+                        invisible="state!='in_consultation'"
+                        type="object"
+                        class="btn btn-success fa fa-check"/>
+
+                <!-- fa fa-times : for adding a cross mark
+                btn btn-danger : to give red color to cross mark-->
+                <button name="%(om_hospital.action_cancel_appointment)d"
+                        class="btn btn-danger fa fa-times"
+                        invisible="state not in ('in_consultation', 'draft')"
+                        type="action" context="{'default_reason' : 'test', 'hide_appointment': 1}"/>
+
+                <groupby name="patient_id">
+                    <!-- group-by can be added only for many to one fields -->
+                    <!-- upon clicking this button function action_test will be triggered , we do not have to
+                    define this function inside appointment.py thinking that patient_id field is declared and defined
+                    in appointment.py rather it is a Many2one field and the function needs to be defined in its
+                    co-model : hospital.patient i.e. in patient file -->
+
+                    <!-- everything done inside this group by tag will be applicable only from hospital.patient model i.e.
+                    co-model of  <groupby name="patient_id"> -->
+                    <button name="action_test" string="Click Me" type="object" class="oe_highlight"/>
+                    <button name="edit" string="Edit" type="edit" class="oe_highlight"/>
+
+                    <!-- The above buttons will only be visible if we group by patient -->
+                    <!-- grouping by any other field in appointment's list view will not provide the facility of these buttons -->
+                </groupby>
+                <field name="progress" widget="progressbar"/>
+            </list>
+        </field>
+    </record>
+
+
+    <!-- Form view for hospital.appointment model -->
+    <record id="view_hospital_appointment_form" model="ir.ui.view">
+        <field name="name">hospital.appointment.form</field>
+        <field name="model">hospital.appointment</field>
+        <field name="arch" type="xml">
+            <form>
+                <!--this is for adding status bar in form view of appointment model-->
+                <!--right after form tag place it-->
+                <header>
+                    <!--we will be adding buttons inside the header to make the states clickable by those buttons, action_ is the convention -->
+                    <!-- in consultation button is shown only in draft state-->
+                    <button name="action_in_consultation" string="In Consultation" type="object"
+                            invisible="state != 'draft'" class="oe_highlight" data-hotkey="i"/>
+
+                    <!-- cancel button is shown only in draft  and in_consultation state-->
+                    <!--<button name="action_cancel" string="Cancel" type="object"-->
+                    <!--invisible="state not in ('in_consultation', 'draft')" data-hotkey="z"/>-->
+
+                    <!-- to open wizard upon clicking cancel button of type action -->
+                    <button name="%(om_hospital.action_cancel_appointment)d" string="Cancel" type="action"
+                            invisible="state not in ('in_consultation', 'draft')" data-hotkey="z"
+                            context="{'default_reason' : 'test','hide_appointment' : 1}"/>
+
+                    <!-- context="{'default_appointment_id' : active_id}"-->
+
+
+                    <!-- to open wizard upon clicking cancel button of type object -->
+                    <!-- to cancel appointment via a Python method -->
+                    <!-- <button name="action_cancel"-->
+                    <!-- string="Cancel"-->
+                    <!-- type="object"-->
+                    <!-- invisible="state not in ('in_consultation', 'draft')"-->
+                    <!-- data-hotkey="z"/>-->
+
+                    <!--Mark as done button is only visible when states = "in_consultation i.e. it is achieved by invisible="state != 'in_consultation'"-->
+                    <button name="action_done" string="Mark as Done" type="object"
+                            invisible="state != 'in_consultation'" class="oe_highlight" data-hotkey="v"/>
+
+                    <button name="action_draft" string="Reset to Draft" type="object"
+                            invisible="state != 'cancel'" class="oe_highlight" data-hotkey="o"/>
+
+                    <button name="action_whatsapp" string="Share In WhatsApp" type="object"
+                            class="oe_highlight" data-hotkey="w" icon="fa-whatsapp"/>
+
+
+                    <button name="action_send_mail" string="Send Mail" type="object"
+                            class="oe_highlight" data-hotkey="m"/>
+
+                    <!--no label = 1 means label will not appear-->
+                    <!--options="{'clickable':'1'}" inside field tag : making all the states clickable-->
+
+                    <field name="state" widget="statusbar" nolabel="1"
+                           statusbar_visible="draft,in_consultation,done"/>
+                    <!--statusbar_visible="draft,in_consultation,done" means we have to make these states of status bar visible
+                    indirectly we are hiding the cancel state, hiding states will be shown only when there is a record in that state-->
+                </header>
+                <!--disabling creation and deletion of record in form view-->
+                <!--<form create="0" delete="0" edit="0">-->
+                <!--disabling duplication in form view-->
+                <!-- Use sheet for form styling -->
+                <sheet>
+                    <div class="oe_title">
+                        <h2>
+                            <field name="name" readonly="1" style="font-weight:bold;"/>
+                        </h2>
+                    </div>
+
+
+                    <div class="oe_tittle">
+                        <h1>
+                            <field name="priority" widget="priority" class="mr-3"/>
+
+                        </h1>
+                    </div>
+                    <!--you can use h1 , h2 , h3 as per your need based on the height you want , choose the heading-->
+                    <!--if you want just stars to be printed then just use the below line inside sheet tag before group tag .The stars
+                    will appear small .For better look use the above method i.e. div and heading-->
+                    <!--<field name="priority" widget="priority"/>-->
+
+                    <!--added priority widget outside the group to make it appear at the top-->
+                    <group>
+                        <group>
+                            <!-- SELECTION WIDGET -->
+                            <field name="patient_id" default_focus="1" widget="selection"/>
+                            <!-- TO SAVE THE VALUE OF READ ONLY FIELD ONCE YOU WRITE VALUE TO
+                            READ ONLY FIELD FROM AN ONCHANGE FUNCTION : for_save="1" -->
+                            <field name="ref" readonly="1" force_save="1"/>
+                            <field name="gender"/>
+                            <field name="doctor_id" widget="many2one_avatar"/>
+                            <field name="booking_date"/>
+                            <field name="duration"/>
+                            <field name="operation_id"/>
+                            <!--.......-->
+                            <field name="active" invisible="1"/>
+
+
+                        </group>
+                        <group>
+                            <!-- groups="base.group_no_one" : so that a field is only shown in developer mode i.e. debug mode-->
+                            <field name="hide_sales_price" groups="base.group_no_one"/>
+
+                            <field name="appointment_time"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" groups="base.group_multi_currency"/>
+                            <!--the task for the button is to search for a function in the corresponding model i.e. hospital.appointment
+                             the function in this case is action_test and it will be defined at python level-->
+                            <!--class oe_highlight it will bring thr button in blue background-->
+                            <button name="action_test" string="Redirect Button"
+                                    confirm="Are you sure to execute python code" type="object" class="oe_highlight"
+                                    help="On clicking this you will be redirected to patient records"
+                                    groups="base.group_no_one"/>
+                            <!--button of type object will execute a python function with the given name of the
+                            button inside the module  a button of type action will trigger the corresponding action
+                            here action button is visible in the gorm view of appointments but clicking it will
+                            trigger hospital_patient action i.e. moving us to the screen that appears when we click
+                            patient details in the menu on the top i.e it redirects us to the patient form-->
+                            <button name="%(om_hospital.action_hospital_patient)d" string="Action Button"
+                                    confirm="Are you sure to open the patient action"
+                                    type="action"
+                                    help="On clicking this button you will be redirected to patient records"
+                                    class="oe_highlight"
+                                    groups="base.group_no_one"/>
+
+                            <button name="action_notification"
+                                    string="Notification Button"
+                                    type="object"
+                                    class="oe_highlight"
+                                    groups="base.group_no_one"/>
+
+
+                            <!--type = action will not search for a python function rather it will search for a window action-->
+
+                        </group>
+                    </group>
+
+                    <notebook>
+
+                        <page string="Progress" name="progress">
+                            <field name="progress" widget="gauge" options="{'style': 'width:120px; height: 120px;'}"/>
+                            <!--  <field name="progress" widget="percentpie"/> -->
+                        </page>
+                        <!-- do not forget to add a name with string as it will be good for inheritance as if it is to be inherited string cannot be used for this purpose-->
+
+                        <page string="Prescription" name="prescription">
+                            <!-- defining html field -->
+                            <!-- if a field appears without a label put it inside group tag-->
+                            <!--Enables real-time collaboration on this HTML field.
+                            When options="{'collaborative': true}" is set, changes made by one user
+                            are instantly visible to all users viewing the same record, without the need
+                            to manually save or refresh -->
+                            <!-- enabling code view for Html field : 'codeview' : true-->
+                            <field name="prescription" placeholder="Enter your prescription"
+                                   options="{'collaborative': True , 'resizable' : True , 'codeview': True}"/>
+
+                            <!-- to show in a field before a default user starts writing something-->
+
+                        </page>
+                        <page string="Pharmacy" name="pharmacy">
+                            <!-- One2many field inside a page of a notebook-->
+                            <field name="pharmacy_line_ids"> <!-- starting from here-->
+                                <!-- in order to directly add a product list view rather than
+                                popping up the form view upon clicking add a line write editable="bottom"
+                                along with tree tag-->
+                                <list editable="bottom">
+                                    <!-- if we give editable=top clicking on add a line will give new record option at the top as first record
+                                    where as editable=bottom will allow adding a new record at the bottom as last record-->
+                                    <!-- now we need to see the fields added in new model appointment.pharmacy.lines
+                                    incase editable attribute is not specified clicking add a line will open a pop-up-->
+                                    <field name="sl_no" readonly="1"/>
+                                    <field name="product_id"/>
+                                    <!-- widget="monetary" to get the symbol of currency for the field
+                                    it is used with but to get this you should have the currency_id field in the corresponding model-->
+                                    <field name="price_unit"
+                                           widget="monetary"
+                                           options="{'currency_field': 'currency_id', 'field_digits': True}"
+                                           column_invisible="parent.hide_sales_price"/>
+
+                                    <field name="qty"/>
+                                    <!-- a dollar sign will appear indicating the currency type -->
+                                    <field name="company_currency_id"/>
+                                    <field name="price_subtotal"/>
+                                </list>
+                                <form>
+                                    <group>
+                                        <field name="product_id"/>
+                                        <!-- parent here refers to the main model i.e. hospital.appointment model-->
+                                        <field name="price_unit" column_invisible="parent.hide_sales_price"
+                                        />
+                                        <field name="qty"/>
+                                    </group>
+                                </form>
+                            </field>
+                            <!-- Total Field BELOW the list view -->
+                            <!-- Total Amount in Bottom Right with Bold Text -->
+                            <div class="d-flex justify-content-end" style="margin-top: 15px; margin-right: 15px;">
+                                <div>
+                                    <span class="o_form_label" style="font-weight: bold;">Total Amount:</span>
+                                    <field name="total_amount"
+                                           widget="monetary"
+                                           options="{'currency_field': 'currency_id'}"
+                                           readonly="1"
+                                           decoration-bf="1"
+                                           nolabel="1"/>
+                                </div>
+                            </div>
+
+
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search view for hospital.appointment -->
+    <record id="view_hospital_appointment_search" model="ir.ui.view">
+        <field name="name">hospital.appointment.search</field>
+        <field name="model">hospital.appointment</field>
+        <field name="arch" type="xml">
+            <search>
+            </search>
+        </field>
+    </record>
+
+    <!-- Window action for opening patient views -->
+    <record id="action_hospital_appointment" model="ir.actions.act_window">
+        <field name="name">Appointments</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">hospital.appointment</field>
+        <field name="view_mode">list,form,calendar,activity</field>
+        <!-- Default filter to show males & group by gender -->
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Appointment!
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu item linking to patient list -->
+    <menuitem id="menu_appointment"
+              name="Appointments"
+              action="action_hospital_appointment"
+              parent="menu_appointment_master"
+              sequence="10"/>
+</odoo>

@@ -1,0 +1,42 @@
+<odoo>
+    <record id="view_odoo_query_form" model="ir.ui.view">
+        <field name="name">odoo.query.form</field>
+        <field name="model">odoo.query</field>
+        <field name="arch" type="xml">
+            <form string="Odoo SQL Query Tool">
+                <sheet>
+                    <group>
+                        <field name="query" placeholder="Write your PostgreSQL query here..."/>
+                        <button name="action_execute" string="Execute"
+                                type="object"
+                                class="btn btn-success fa fa-check"
+                                data-hotkey="q"/>
+                        <button name="action_clear" string="Clear"
+                                type="object"
+                                class="btn btn-secondary fa fa-refresh"/>
+
+                        <field name="result" readonly="1" widget="text"/>
+                    </group>
+
+                    <group string="Help">
+                        <div style="white-space: pre-wrap; font-family: monospace;">
+                            <field name="help_text" readonly="1" nolabel="1"/>
+                        </div>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_query_tool" model="ir.actions.act_window">
+        <field name="name">Query Tool</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">odoo.query</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+    </record>
+
+    <!-- Menu Structure -->
+    <menuitem id="menu_technical" name="Technical" sequence="110" parent="menu_hospital_root"/>
+    <menuitem id="menu_query_tool" name="Query" action="action_query_tool" sequence="20" parent="menu_technical"/>
+</odoo>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Root Menu -->
+    <menuitem id="menu_hospital_root"
+              name="Hospital"
+              sequence="0"/>
+
+    <!-- Patient Master Menu -->
+    <menuitem id="menu_patient_master"
+              name="Patient Details"
+              parent="menu_hospital_root"
+              sequence="1"/>
+
+    <menuitem id="menu_appointment_master"
+              name="Appointments"
+              parent="menu_hospital_root"
+              sequence="20"/>
+
+    <menuitem id="menu_configuration"
+              name="Configurations"
+              parent="menu_hospital_root"
+              sequence="100"/>
+
+    <menuitem id="menu_cancel_appointment"
+              name="Cancel Appointment"
+              parent="menu_appointment_master"
+              action="action_cancel_appointment"
+              sequence="20"/>
+    <!-- we have to specify the action that is to be called on clicking this menu
+    On clicking Cacelation menu action : action_cancel_appointment will be triggerd
+    and form view defined in cancel_appointment_view.xml will be oppened-->
+</odoo>

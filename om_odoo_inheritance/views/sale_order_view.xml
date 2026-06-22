@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_inherit" model="ir.ui.view">
+        <field name="name">sale.order.inherit</field>
+        <field name="model">sale.order</field>
+
+         <field name="inherit_id" ref="sale.view_order_form"/>
+        <!--<field name="inherit_id" ref="sale_stock.view_order_form_inherit_sale_stock"/>-->
+        <field name="arch" type="xml">
+            <!-- To specify at what position we need to show our added field in the form view,
+            we use xpath. We use expr="//field[@name='payment_term_id']".
+            payment_term_id is the technical name for the already existing field visible as "Payment Terms".
+            Its technical name can be viewed by placing the cursor over the ❓ (question mark) icon in debug mode.
+            We need to add our field after it, therefore we use position="after"
+            but if we need to add before the position="before"-->
+
+            <xpath expr="//field[@name='payment_term_id']" position="before">
+
+                <!--<xpath expr="//field[@name='warehouse_id']" position="after">-->
+
+                <!--The above will be problematic as warehouse_id is not the field of sale.view_order_form
+                rather it is a field of one of the inherited views of this form thus we have to refer to its
+                actual form if we intend to place the field after it , and also add sale_stock in depends in manifest.py -->
+                <field name="confirmed_user_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
+
+        <!-- What to mention in ref: In debug mode, go to Sales as we have inherited it. Open any record,
+        click the debug icon, click "View: Form" — you will see the external ID there. -->

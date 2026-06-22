@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_patient_detail">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="oe_structure"/>
+                        <div class="row">
+                            <table class="table table-condensed" style="border: 3px solid black !important;">
+                                <tr>
+                                    <td width="40%">
+                                        <p style="text-align:center;padding-top:10px;">
+                                            <img t-if="not o.image"
+                                                 t-att-src="'/web/static/src/img/placeholder.png'"
+                                                 height="140"
+                                                 style="border: 1px solid black;"
+                                                 width="120"/>
+
+                                            <img t-if="o.image"
+                                                 t-att-src="'data:image/png;base64,%s' % o.image.decode('utf-8')"
+                                                 height="140"
+                                                 style="border: 1px solid black;"
+                                                 width="120"/>
+
+                                        </p>
+                                    </td>
+                                    <td width="60%">
+                                        <table>
+                                            <tr>
+                                                <td colspan="3" class="text-center">
+                                                    <span t-field="o.name"/>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    <span>
+                                                        <strong>Age:</strong>
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span>:</span>
+                                                </td>
+                                                <td>
+                                                    <span t-field="o.age"/>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    <span>
+                                                        <strong>Reference:</strong>
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span>:</span>
+                                                </td>
+                                                <td>
+                                                    <span t-field="o.ref"/>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                        <!-- QR-CODE -->
+                                        <!-- <div>-->
+                                        <!--<img t-att-src="'/report/barcode/QR/'+o.name"-->
+                                        <!--style="width:200px;height:75px" alt="Barcode"/>-->
+                                        <!--</div>-->
+
+                                        <!-- BAR-CODE -->
+                                        <!-- <div>-->
+                                        <!-- <span t-field="o.name"-->
+                                        <!-- t-options="{'widget': 'barcode', 'type': 'QR', 'humanreadable': 1, 'width': 400, 'height': 100}"/>-->
+                                        <!-- </div>-->
+
+                                        <!--BAR-CODE-->
+                                        <!--<img style="width:100%; height:15.5mm;"-->
+                                        <!-- t-att-src="'/report/barcode/Code128/' + o.name"-->
+                                        <!--alt="Missing barcode for authorization number"-->
+
+
+                                        <!--<img t-attf-src="/report/barcode/QR/{{ o.name }}?&amp;width=87&amp;height=87&amp;quiet=0"
+                                             alt="QR Code"/> -->
+
+                                        <div>
+                                            <img t-attf-src="/report/barcode/QR/{{ o.name }}?&amp;width=87&amp;height=87&amp;quiet=0"
+                                                 alt="QR Code"/>
+                                        </div>
+
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <br/>
+                        <t t-if="o.appointment_ids">
+                            <span>Appointment Details</span>
+                            <table class="table table-sm o_main_table" name="appointment">
+                                <thead>
+                                    <tr>
+                                        <th name="th_sl_no" class="text-left">
+                                            <span>SNO.</span>
+                                        </th>
+                                        <th name="th_reference" class="text-left">
+                                            <span>Reference</span>
+                                        </th>
+                                        <th name="th_age" class="text-left">
+                                            <span>Date</span>
+                                        </th>
+                                        <th name="th_doctor" class="text-left">
+                                            <span>Status</span>
+                                        </th>
+                                    </tr>
+                                </thead>
+
+                                <t t-set="appointment_count" t-value="0"/>
+                                <t t-foreach="o.appointment_ids" t-as="line">
+                                    <t t-set="appointment_count" t-value="appointment_count + 1"/>
+                                    <tr>
+                                        <!-- Adding Line No in Odoo Qweb Report || Line_No inside for loop-->
+                                        <td>
+                                            <!-- the variable you are giving in t-as i.e. line in my case , underscore
+                                            index will be giving you the index of that log, line_index by default start with 0
+                                             but I do not need it to start from 0 thus I have give +1 -->
+                                            <span t-esc="line_index + 1"/>
+                                        </td>
+
+                                        <td>
+                                            <span t-field="line.name"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="line.booking_date"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="line.state"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <tr>
+                                    <td colspan="3">
+                                        <strong>Total Appointments</strong>
+                                    </td>
+                                    <td>
+                                        <t t-esc="appointment_count"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

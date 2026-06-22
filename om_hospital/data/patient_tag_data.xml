@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- NO UPDATE AND FORCE CREATE ATTRIBUTE IN ODOO -->
+    <data noupdate="1">
+        <!-- as we need to load data in patient.tag model therefore -->
+        <record id="patient_tag_vip" model="patient.tag" forcecreate="0">
+            <field name="name">VIP</field>
+        </record>
+
+        <record id="patient_tag_adult" model="patient.tag" forcecreate="0">
+            <field name="name">Adult</field>
+        </record>
+
+        <record id="patient_tag_kid" model="patient.tag" forcecreate="0">
+            <field name="name">Kid</field>
+        </record>
+
+        <record id="patient_tag_mr" model="patient.tag" forcecreate="0">
+            <field name="name">Mr.</field>
+        </record>
+
+        <record id="patient_tag_mrs" model="patient.tag" forcecreate="0">
+            <field name="name">Mrs.</field>
+            <!-- as active is a boolean field therefore eval="False"-->
+            <field name="active" eval="False"/>
+        </record>
+    </data>
+</odoo>
+        <!-- Loading data in odoo via xml files -->

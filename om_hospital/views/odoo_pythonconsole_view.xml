@@ -1,0 +1,53 @@
+<odoo>
+    <record id="view_odoo_pythonconsole_form" model="ir.ui.view">
+        <field name="name">odoo.pythonconsole.form</field>
+        <field name="model">odoo.pythonconsole</field>
+        <field name="arch" type="xml">
+            <form string="Odoo - New">
+                <sheet>
+                    <group>
+                        <!-- Dropdown to choose model -->
+                        <field name="model_id"/>
+
+                        <!-- ACE widget for code input -->
+                        <field name="code" widget="ace" options="{'mode':'python'}"/>
+
+                        <!-- Buttons -->
+                        <button name="action_execute" string="Execute"
+                                type="object"
+                                class="btn btn-success fa fa-check"
+                                data-hotkey="q"/>
+
+                        <button name="action_clear" string="Clear"
+                                type="object"
+                                class="btn btn-secondary fa fa-refresh"/>
+                    </group>
+
+                    <group>
+                        <!-- Output result -->
+                        <field name="result"/>
+                    </group>
+
+                    <!-- Help Section -->
+                    <group string="Help">
+                        <div style="white-space: pre-wrap; font-family: monospace;">
+                            <field name="help_text" readonly="1" nolabel="1"/>
+                        </div>
+                    </group>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pythonconsole" model="ir.actions.act_window">
+        <field name="name">Play Ground</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">odoo.pythonconsole</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+    </record>
+
+    <menuitem id="menu_technical" name="Technical" sequence="110" parent="menu_hospital_root"/>
+    <menuitem id="menu_pythonconsole" name="Python Console" action="action_pythonconsole" sequence="10" parent="menu_technical"/>
+</odoo>

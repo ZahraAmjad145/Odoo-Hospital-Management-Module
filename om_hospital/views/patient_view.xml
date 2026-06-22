@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- List view for hospital.patient model -->
+    <record id="view_hospital_patient_list" model="ir.ui.view">
+        <field name="name">hospital.patient.list</field>
+        <field name="model">hospital.patient</field>
+        <field name="arch" type="xml">
+            <!-- to disable export all option : export_xlsx="0" -->
+            <list sample="1" export_xlsx="0">
+                <!-- Fields shown in list view -->
+                <field name="name" string="Patient Name"/>
+                <field name="id"/>
+                <field name="gender"/>
+                <!-- AGGREGATE OPTIONS IN ODOO : SUM and AVERAGE -->
+                <field name="age" avg="Average Age"/>
+                <field name="appointment_count" sum="Total Appointments"/>
+                <field name="tag_ids"/>
+                <field name="ref"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form view for hospital.patient model -->
+    <record id="view_hospital_patient_form" model="ir.ui.view">
+        <field name="name">hospital.patient.form</field>
+        <field name="model">hospital.patient</field>
+        <field name="arch" type="xml">
+            <form>
+                <!-- Use sheet for form styling -->
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" name="action_view_appointments" icon="fa-star">
+                            <field string="Appointments" name="appointment_count" widget="statinfo"/>
+                        </button>
+                    </div>
+                    <!-- SHOWING ALERTS IN ODOO FORM VIEW -->
+                    <!--
+                          alert-info    : blue color alert box
+                          alert-danger  : red color alert box
+                          alert-warning : yellow/orange color alert box
+                    -->
+                    <div class="alert alert-info text-center o from header"
+                         role="alert"
+                         invisible="is_birthday == False">
+
+                        <a class="close position-absolute" style="top: 5px; right: 10px;"
+                           href="#" onclick="this.closest('.alert').style.display='none'; return false;">×
+                        </a>
+
+
+                        <div>
+                            <!-- <strong> is used to make the text written in between as bold -->
+                            <strong>Today is Birthday!</strong>
+                            <div>Wish
+                                <field name="name" readonly="1"/>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- to add image just define a field of type image in the corresponding python file-->
+                    <!-- it will appear at the top-right corner of the sheet without any label-->
+                    <field name="image" widget="image" class="oe_avatar"/>
+                    <!-- if we add a field outside the group it does not contain any string therefore
+                    we have to give a label for a field manually-->
+                    <div class="oe_title">
+                        <h4>
+                            <field name="ref" readonly="1"/>
+                        </h4>
+                        <h2>
+                            <!-- Label will be visible only in edit mode -->
+                            <label for="name" string="Name" class="oe_edit_only"/>
+                            <field name="name"/>
+                        </h2>
+                    </div>
+                    <group>
+                        <field name="date_of_birth"/>
+                        <field name="age"/>
+                    </group>
+                    <group>
+                        <field name="gender" invisible="context.get('hide_gender')" widget="radio"/>
+                        <!-- tags will appear like tags i.e. oval-shaped selected from a drop-down-->
+                        <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+
+                        <!-- tags will appear like checkboxes -->
+                        <!-- <field name="tag_ids" widget="many2many_checkboxes" options="{'color_field': 'color'}"/>-->
+                        <field name="is_birthday"/>
+                        <field name="appointment_id"/>
+
+                        <!-- Make "active" invisible in form -->
+                        <field name="active" invisible="1"/>
+                        <!--<field name="prescription" invisible="1"/>-->
+                    </group>
+                    <group string="Other Information" name="other_info">
+                        <group>
+                            <!-- HIDING FIELDS BASED ON A CONDITION -->
+                            <!--  <field name="parent" invisible="age > 18 and gender == 'male'"/> -->
+                            <!--<field name="parent" invisible="age > 18 or gender == 'male'"/>-->
+                            <field name="parent" invisible="age > 18"/>
+
+                            <field name="marital_status"/>
+                            <!-- for making a field read-only always use readonly="1"-->
+                            <!-- MAKING A FIELD READ-ONLY BASED ON A CONDITION -->
+                            <!-- MAKING A FIELD REQUIRED BASED ON A CONDITION -->
+                            <field name="partner_name" readonly="marital_status != 'married'"
+                                   required="marital_status=='married'"/>
+                        </group>
+                        <group>
+                            <field name="phone" widget="phone"/>
+                            <field name="email" widget="email"/>
+                            <field name="website" widget="url"/>
+
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+                <!--......................................................................................-->
+                <!-- Chatter: must be added outside sheet, after it -->
+                <!-- <div class="oe_chatter">-->
+                <!-- <field name="message_follower_ids" groups="base.group_user"/>-->
+                <!-- <field name="activity_ids"/>-->
+                <!-- <field name="message_ids"/>-->
+                <!-- </div>-->
+            </form>
+        </field>
+    </record>
+
+    <!-- Search view for hospital.patient -->
+    <record id="view_hospital_patient_search" model="ir.ui.view">
+        <field name="name">hospital.patient.search</field>
+        <field name="model">hospital.patient</field>
+        <field name="arch" type="xml">
+            <search>
+                <!-- Smart search by name or reference -->
+                <field name="name" string="Patient Name"
+                       filter_domain="[ '|', ('name', 'ilike', self), ('ref', 'ilike', self)]"/>
+                <field name="ref"/>
+                <field name="age"/>
+
+
+                <!-- Filter: Show only Male patients -->
+                <filter name="filter_male" string="Male" domain="[('gender','=','male')]"/>
+
+                <!-- Filter: Show only Female patients -->
+                <filter name="filter_female" string="Female" domain="[('gender','=','female')]"/>
+
+                <separator/>
+                <!-- commenting it as we cannot use computed field in the search view as a filter-->
+                <!-- Filter: Show kids (age <= 14) -->
+                <!--                <filter name="filter_kids" string="Kids" domain="[('age','&lt;=',14)]"/>-->
+
+                <!-- Filter: Show archived/inactive patients -->
+                <filter name="filter_archived" string="Archived" domain="[('active','=',False)]"/>
+
+                <!-- Group By section -->
+                <group>
+                    <!-- Group patients by gender in list view -->
+                    <filter name="group_by_gender" string="Gender" context="{'group_by': 'gender'}"/>
+                </group>
+
+                <!-- Search panel: Sidebar filter with gender selection , n number of fields can be given -->
+                <searchpanel>
+                    <field name="gender"
+                           string="Gender"
+                           enable_counters="1"
+                           icon="fa-users"
+                           select="multi"/>
+                    <!--
+                        - enable_counters="1" → Show number of records for each value.
+                        - icon="fa.users" → Show Font Awesome users icon
+                        - select="multi" → Allow multiple gender values to be selected at once (check boxes will appear)
+                    -->
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <!-- Window action for opening patient views -->
+    <record id="action_hospital_patient" model="ir.actions.act_window">
+        <field name="name">Patients</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">hospital.patient</field>
+        <field name="view_mode">list,form</field>
+        <!--................................................................................-->
+        <!-- Default filter to show males & group by gender -->
+        <!--<field name="context">{'search_default_filter_male': 1, 'search_default_group_by_gender': 1}</field>-->
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first patient!
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu item linking to patient list -->
+    <menuitem id="menu_patient"
+              name="Patients"
+              action="action_hospital_patient"
+              parent="menu_patient_master"
+              sequence="2"/>
+    <!-- on clicking Patient Menu action_hospital_patient gets executed -->
+</odoo>
